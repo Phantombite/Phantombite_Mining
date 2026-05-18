@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CategoryClasses>
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId/>
+            </Id>
+            <DisplayName>MiningCharges</DisplayName>
+            <Name>Mining Charges</Name>
+            <ItemIds>
+                <string>Warhead/PB_MC_MK1</string>
+                <string>Warhead/PB_MC_MK2</string>
+                <string>Warhead/PB_MC_MK3</string>
+                <string>Warhead/PB_MOC_MK1</string>
+                <string>Warhead/PB_MOC_MK2</string>
+                <string>Warhead/PB_MOC_MK3</string>
+                <string>Warhead/PB_TC_MK1</string>
+                <string>Warhead/PB_TC_MK2</string>
+                <string>Warhead/PB_TC_MK3</string>
+            </ItemIds>
+        </Category>
+    </CategoryClasses>
+</Definitions>

@@ -1,0 +1,252 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <BlueprintClasses>
+    <Class>
+      <Id><TypeId>BlueprintClassDefinition</TypeId><SubtypeId>PB_MiningCharges</SubtypeId></Id>
+      <DisplayName>Mining Charges</DisplayName>
+      <Description>Phantombite Mining Charges</Description>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <HighlightIcon>Textures\GUI\Icons\Cubes\warhead.dds</HighlightIcon>
+      <FocusIcon>Textures\GUI\Icons\Cubes\warhead.dds</FocusIcon>
+    </Class>
+  </BlueprintClasses>
+
+  <BlueprintClassEntries>
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MC_MK1_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MC_MK2_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MC_MK3_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MOC_MK1_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MOC_MK2_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_MOC_MK3_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_TC_MK1_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_TC_MK2_BP" />
+    <Entry Class="PB_MiningCharges" BlueprintSubtypeId="PB_MiningCharge_TC_MK3_BP" />
+  </BlueprintClassEntries>
+
+  <Components>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MC_MK1</SubtypeId></Id>
+      <DisplayName>Mining Charge MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Charge MK1</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>10</Mass><Volume>8</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MC_MK2</SubtypeId></Id>
+      <DisplayName>Mining Charge MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Charge MK2</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>30</Mass><Volume>24</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MC_MK3</SubtypeId></Id>
+      <DisplayName>Mining Charge MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Charge MK3</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>70</Mass><Volume>56</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MOC_MK1</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Ore Charge MK1</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>12</Mass><Volume>10</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MOC_MK2</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Ore Charge MK2</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>35</Mass><Volume>28</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_MOC_MK3</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Mining Ore Charge MK3</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>80</Mass><Volume>64</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_TC_MK1</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Terrain Charge MK1</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>8</Mass><Volume>6</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_TC_MK2</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Terrain Charge MK2</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>20</Mass><Volume>16</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+    <Component>
+      <Id><TypeId>Component</TypeId><SubtypeId>PB_MiningCharge_TC_MK3</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Description>Terrain Charge MK3</Description>
+      <Size x="0.5" y="0.5" z="0.5" /><Mass>50</Mass><Volume>40</Volume>
+      <Model>Models\Components\ExplosivesComponent.mwm</Model>
+      <PhysicalMaterial>Metal</PhysicalMaterial>
+      <MaxIntegrity>50</MaxIntegrity><DropProbability>0.0</DropProbability><Health>50</Health>
+    </Component>
+  </Components>
+
+  <Blueprints>
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MC_MK1_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="291" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="4" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="16" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MC_MK1" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MC_MK2_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="873" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="14" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="50" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MC_MK2" />
+      <BaseProductionTimeInSeconds>12</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MC_MK3_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1746" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="30" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="110" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MC_MK3" />
+      <BaseProductionTimeInSeconds>25</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MOC_MK1_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="478" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="120" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="3" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="8" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MOC_MK1" />
+      <BaseProductionTimeInSeconds>8</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MOC_MK2_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1292" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="375" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="9" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="24" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MOC_MK2" />
+      <BaseProductionTimeInSeconds>18</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_MOC_MK3_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Ore MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="2585" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="750" TypeId="Ingot" SubtypeId="Nickel" />
+        <Item Amount="18" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="50" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_MOC_MK3" />
+      <BaseProductionTimeInSeconds>35</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_TC_MK1_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK1</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="232" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="8" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="30" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_TC_MK1" />
+      <BaseProductionTimeInSeconds>5</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_TC_MK2_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK2</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="581" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="23" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="90" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_TC_MK2" />
+      <BaseProductionTimeInSeconds>10</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>PB_MiningCharge_TC_MK3_BP</SubtypeId></Id>
+      <DisplayName>Mining Charge Type Terrain MK3</DisplayName>
+      <Icon>Textures\GUI\Icons\Cubes\warhead.dds</Icon>
+      <Prerequisites>
+        <Item Amount="1162" TypeId="Ingot" SubtypeId="Iron" />
+        <Item Amount="46" TypeId="Ingot" SubtypeId="Silicon" />
+        <Item Amount="180" TypeId="Ingot" SubtypeId="Magnesium" />
+      </Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="PB_MiningCharge_TC_MK3" />
+      <BaseProductionTimeInSeconds>18</BaseProductionTimeInSeconds>
+      <IsPrimary>true</IsPrimary>
+    </Blueprint>
+
+  </Blueprints>
+
+</Definitions>
