@@ -9,6 +9,29 @@ namespace PhantombiteMining.Modules
 {
     public class Mining_Queue : IModule
     {
+        // ── PerfLevel Helfer ──────────────────────────────────────────────
+        // Level 0: 5 Chunks, 100% | Level 1: 3 Chunks, 75%
+        // Level 2: 2 Chunks, 50%  | Level 3: 1 Chunk,  25%
+        public static int GetMaxChunks()
+        {
+            switch (PhantombiteMiningSession.PerfLevel)
+            {
+                case 1:  return 3;
+                case 2:  return 2;
+                case 3:  return 1;
+                default: return 5;
+            }
+        }
+        public static float GetYieldMultiplier()
+        {
+            switch (PhantombiteMiningSession.PerfLevel)
+            {
+                case 1:  return 0.75f;
+                case 2:  return 0.50f;
+                case 3:  return 0.25f;
+                default: return 1.00f;
+            }
+        }
         public string ModuleName => "Mining_Queue";
         public const ushort NET_CHANNEL = 19510;
 
@@ -45,10 +68,7 @@ namespace PhantombiteMining.Modules
             if (_jobQueue.Count == 0) return;
 
             var job = _jobQueue.Peek();
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] UPDATE: Job da. SamplingComplete={job.SamplingComplete} SpawnReady={job.SpawnReady} Materialien={job.MaterialContent.Count}");
-
-            try
+                        try
             {
                 if (job.SamplingComplete && !job.SpawnReady)
                 {
@@ -57,16 +77,12 @@ namespace PhantombiteMining.Modules
                     if (job.SpawnDelayFrames >= 10) // ~167ms bei 60fps
                     {
                         job.SpawnReady = true;
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> Delay abgelaufen, spawne...");
-                    }
+                                            }
                 }
                 else if (job.SpawnReady)
                 {
                     _jobQueue.Dequeue();
-                    if (PhantombiteMiningSession.DebugEnabled)
-                        MyLog.Default.WriteLineAndConsole("[PBMining] -> Starte SpawnOreFromJob...");
-                    SpawnOreFromJob(job);
+                                        SpawnOreFromJob(job);
                 }
             }
             catch (Exception ex)
@@ -141,13 +157,12 @@ namespace PhantombiteMining.Modules
             {
             if (job.MaterialContent.Count == 0)
             {
-                if (PhantombiteMiningSession.DebugEnabled)
-                    MyLog.Default.WriteLineAndConsole("[PhantombiteMining] SpawnOreFromJob: MaterialContent leer — keine Voxel im Radius gefunden.");
-                return;
+                                return;
             }
 
             var rng = new Random(System.Guid.NewGuid().GetHashCode());
-            const int MAX_CHUNKS = 5;
+            int MAX_CHUNKS = GetMaxChunks();
+            float perfYield = GetYieldMultiplier();
             int chunksPerMat = Math.Max(1, MAX_CHUNKS / job.MaterialContent.Count);
 
             foreach (var kv in job.MaterialContent)
@@ -160,7 +175,7 @@ namespace PhantombiteMining.Modules
                 if (oreDef == null) oreName = "Stone";
 
                 float minedOreRatio = matDef?.MinedOreRatio ?? 1f;
-                int   oreAmount     = (int)Math.Round((kv.Value / 255.0) * 50f * minedOreRatio * job.YieldMultiplier);
+                int   oreAmount     = (int)Math.Round((kv.Value / 255.0) * 50f * minedOreRatio * job.YieldMultiplier * perfYield);
                 if (oreAmount <= 0) continue;
 
                 int chunks   = Math.Min(chunksPerMat, MAX_CHUNKS);
@@ -211,15 +226,10 @@ namespace PhantombiteMining.Modules
                     };
                     MyAPIGateway.Entities.RemapObjectBuilder(bagOb);
                     var entity = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(bagOb);
-                    if (PhantombiteMiningSession.DebugEnabled)
-                        MyLog.Default.WriteLineAndConsole(
-                            $"[PBMining] SPAWN BAG: {oreName} x{amount} Entity={(entity != null ? "OK" : "NULL")}");
-                }
+                                    }
             }
 
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] SPAWN abgeschlossen. Alle Floating Objects erstellt.");
-            }
+                        }
             catch (Exception ex)
             {
                 MyLog.Default.WriteLineAndConsole("[PhantombiteMining] SpawnOreFromJob FEHLER: " + ex);
@@ -257,19 +267,12 @@ namespace PhantombiteMining.Modules
 
         public void Enqueue(MiningChargeController c)
         {
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole("[PBMining] ENQUEUE aufgerufen.");
-            if (c == null) { if (PhantombiteMiningSession.DebugEnabled) MyLog.Default.WriteLineAndConsole("[PBMining] -> c ist null!"); return; }
+                        if (c == null) return;
 
             var data = ChargeDefinitions.Get(c.SubtypeId);
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] -> SubtypeId={c.SubtypeId} Type={data.Type} MiningRadius={c.MiningRadius}");
-
-            if (data.Type == ChargeType.Terrain)
+                        if (data.Type == ChargeType.Terrain)
             {
-                if (PhantombiteMiningSession.DebugEnabled)
-                    MyLog.Default.WriteLineAndConsole("[PBMining] -> Terrain-Charge, kein Spawn.");
-                return;
+                                return;
             }
 
             var job = new SamplingJob
@@ -282,32 +285,16 @@ namespace PhantombiteMining.Modules
                 YieldMultiplier = data.YieldMultiplier,
             };
 
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] -> Starte Voxel-Sampling. SampleRadius={job.SampleRadius} Pos={job.Position:F1}");
-
-            var voxelsBefore = new List<VRage.ModAPI.IMyVoxelBase>();
+                        var voxelsBefore = new List<VRage.ModAPI.IMyVoxelBase>();
             MyAPIGateway.Session.VoxelMaps.GetInstances(voxelsBefore, v => true);
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] -> Voxel-Maps gefunden: {voxelsBefore.Count}");
-
-            while (job.CurrentY <= job.SampleRadius)
+                        while (job.CurrentY <= job.SampleRadius)
                 SampleOneTick(job);
             job.SamplingComplete = true;
 
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] -> Sampling fertig. Materialien: {job.MaterialContent.Count}, CurrentY={job.CurrentY}");
-            foreach (var kv in job.MaterialContent)
-                if (PhantombiteMiningSession.DebugEnabled)
-                    MyLog.Default.WriteLineAndConsole($"[PBMining]   Material={kv.Key} Content={kv.Value}");
-
-            if (job.MaterialContent.Count == 0)
-                if (PhantombiteMiningSession.DebugEnabled)
-                    MyLog.Default.WriteLineAndConsole("[PBMining] -> WARNUNG: Keine Voxel gefunden! Bombe liegt evtl. nicht nah genug an Gestein.");
-
-            _jobQueue.Enqueue(job);
-            if (PhantombiteMiningSession.DebugEnabled)
-                MyLog.Default.WriteLineAndConsole($"[PBMining] -> Job in Queue. Queue-Groesse={_jobQueue.Count}");
-        }
+                        foreach (var kv in job.MaterialContent)
+                            if (job.MaterialContent.Count == 0)
+                            _jobQueue.Enqueue(job);
+                    }
 
         public void Register(MiningChargeController c)
         {
@@ -352,7 +339,7 @@ namespace PhantombiteMining.Modules
             {
                 if (c.EntityId != entityId) continue;
                 var data = ChargeDefinitions.Get(c.SubtypeId);
-                if (!data.Equals(default) && data.Type != ChargeType.Terrain)
+                if (!data.Equals(default(ChargeDefinitions.ChargeData)) && data.Type != ChargeType.Terrain)
                     PhantombiteMiningSession.Instance?.EnqueueSpawnOre(c);
                 c.DetonateImmediate();
                 return;
