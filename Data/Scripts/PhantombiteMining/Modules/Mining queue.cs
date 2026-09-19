@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Sandbox.ModAPI;
+using VRage;
 using VRage.Game;
+using VRage.Game.ObjectBuilders.ComponentSystem;
 using VRage.Utils;
 using PhantombiteMining.Core;
 
@@ -32,6 +34,21 @@ namespace PhantombiteMining.Modules
                 default: return 1.00f;
             }
         }
+        // Abtast-Raster je PerfLevel: nur jeder N-te Punkt pro Achse wird gelesen (Aufwand ca. 1/N³).
+        // Level 0: alle Punkte | 1: jeder 2. (1/8) | 2: jeder 3. (1/27) | 3: jeder 4. (1/64)
+        // Das gelesene Material wird mit N³ gewichtet, damit die Erzmenge etwa gleich bleibt
+        // (die gewollte Kürzung passiert weiter über GetYieldMultiplier).
+        public static int GetSampleStep()
+        {
+            switch (PhantombiteMiningSession.PerfLevel)
+            {
+                case 1:  return 2;
+                case 2:  return 3;
+                case 3:  return 4;
+                default: return 1;
+            }
+        }
+
         public string ModuleName => "Mining_Queue";
         public const ushort NET_CHANNEL = 19510;
 
@@ -55,6 +72,10 @@ namespace PhantombiteMining.Modules
             public bool SamplingComplete = false;
             public bool SpawnReady = false;
             public int  SpawnDelayFrames = 0;
+
+            // Werden einmal pro Auftrag angelegt und beim Abtasten wiederverwendet
+            public List<VRage.ModAPI.IMyVoxelBase> Voxels;
+            public VRage.Voxels.MyStorageData      Storage;
         }
 
         public void Init()
@@ -99,15 +120,46 @@ namespace PhantombiteMining.Modules
             int layersPerTick = Math.Max(1, (int)Math.Ceiling((double)totalLayers / job.TotalTicks));
             int layersDone    = 0;
 
-            var voxels = new List<VRage.ModAPI.IMyVoxelBase>();
-            MyAPIGateway.Session.VoxelMaps.GetInstances(voxels, v => true);
+            int step   = GetSampleStep();
+            int weight = step * step * step;
+
+            // Nur Voxel-Karten, die die Sprengkugel überhaupt berühren (nicht jede Karte der Welt)
+            if (job.Voxels == null)
+            {
+                job.Voxels = new List<VRage.ModAPI.IMyVoxelBase>();
+                var all = new List<VRage.ModAPI.IMyVoxelBase>();
+                MyAPIGateway.Session.VoxelMaps.GetInstances(all, v => v != null);
+                var sphere = new VRageMath.BoundingSphereD(job.Position, sr + 1);
+                foreach (var v in all)
+                {
+                    if (v.Storage == null || v.Closed || v.MarkedForClose) continue;
+                    if (v.WorldAABB.Intersects(sphere)) job.Voxels.Add(v);
+                }
+            }
+            var voxels = job.Voxels;
+
+            // Ein Lesepuffer pro Auftrag statt einer Neuanlage pro Messpunkt
+            if (job.Storage == null)
+            {
+                job.Storage = new VRage.Voxels.MyStorageData();
+                job.Storage.Resize(VRageMath.Vector3I.One);
+            }
+            var storage = job.Storage;
 
             while (layersDone < layersPerTick && job.CurrentY <= sr)
             {
                 int y = job.CurrentY - sr;
 
-                for (int x = -sr; x <= sr; x++)
-                for (int z = -sr; z <= sr; z++)
+                // Bei gröberem Raster nur jede N-te Schicht lesen
+                if ((job.CurrentY % step) != 0)
+                {
+                    job.CurrentY++;
+                    layersDone++;
+                    continue;
+                }
+
+                for (int x = -sr; x <= sr; x += step)
+                for (int z = -sr; z <= sr; z += step)
                 {
                     if (x*x + y*y + z*z > sr * sr) continue;
 
@@ -115,14 +167,12 @@ namespace PhantombiteMining.Modules
 
                     foreach (var voxel in voxels)
                     {
-                        if (voxel?.Storage == null || voxel.Closed || voxel.MarkedForClose) continue;
+                        if (voxel == null || voxel.Storage == null || voxel.Closed || voxel.MarkedForClose) continue;
 
                         VRageMath.Vector3I voxelCoord;
                         VRage.Voxels.MyVoxelCoordSystems.WorldPositionToVoxelCoord(
                             voxel.PositionLeftBottomCorner, ref samplePos, out voxelCoord);
 
-                        var storage = new VRage.Voxels.MyStorageData();
-                        storage.Resize(VRageMath.Vector3I.One);
                         voxel.Storage.ReadRange(storage,
                             VRage.Voxels.MyStorageDataTypeFlags.ContentAndMaterial, 0, voxelCoord, voxelCoord);
 
@@ -142,7 +192,7 @@ namespace PhantombiteMining.Modules
                         string matName = matDef.Id.SubtypeName;
                         if (!job.MaterialContent.ContainsKey(matName))
                             job.MaterialContent[matName] = 0;
-                        job.MaterialContent[matName] += content;
+                        job.MaterialContent[matName] += content * weight;
                     }
                 }
 
@@ -204,17 +254,17 @@ namespace PhantombiteMining.Modules
                     {
                         Items       = new System.Collections.Generic.List<VRage.Game.MyObjectBuilder_InventoryItem> { invItem },
                         nextItemId  = (uint)(i + 1),
-                        Volume      = float.MaxValue,
-                        Mass        = float.MaxValue
+                        Volume      = MyFixedPoint.MaxValue,
+                        Mass        = MyFixedPoint.MaxValue
                     };
-                    var compData = new VRage.ObjectBuilders.MyObjectBuilder_ComponentContainer.ComponentData
+                    var compData = new MyObjectBuilder_ComponentContainer.ComponentData
                     {
                         TypeId    = "MyInventoryBase",
                         Component = invOb
                     };
-                    var container = new VRage.ObjectBuilders.MyObjectBuilder_ComponentContainer
+                    var container = new MyObjectBuilder_ComponentContainer
                     {
-                        Components = new System.Collections.Generic.List<VRage.ObjectBuilders.MyObjectBuilder_ComponentContainer.ComponentData> { compData }
+                        Components = new System.Collections.Generic.List<MyObjectBuilder_ComponentContainer.ComponentData> { compData }
                     };
                     var bagOb = new VRage.Game.ObjectBuilders.MyObjectBuilder_InventoryBagEntity
                     {
@@ -285,16 +335,24 @@ namespace PhantombiteMining.Modules
                 YieldMultiplier = data.YieldMultiplier,
             };
 
-                        var voxelsBefore = new List<VRage.ModAPI.IMyVoxelBase>();
-            MyAPIGateway.Session.VoxelMaps.GetInstances(voxelsBefore, v => true);
-                        while (job.CurrentY <= job.SampleRadius)
-                SampleOneTick(job);
+                        // Alle Layer jetzt sampeln — solange die Voxel noch da sind (die Explosion räumt sie erst danach).
+            // HEAVY-Meldung an den Core, damit er einen SimSpeed-Einbruch Mining zuordnen und Mining
+            // über PERFLEVEL drosseln kann.
+            var session = PhantombiteMiningSession.Instance;
+            session?.HeavyStart("Sampling");
+            try
+            {
+                while (job.CurrentY <= job.SampleRadius)
+                    SampleOneTick(job);
+            }
+            finally { session?.HeavyEnd("Sampling"); }
             job.SamplingComplete = true;
 
-                        foreach (var kv in job.MaterialContent)
-                            if (job.MaterialContent.Count == 0)
-                            _jobQueue.Enqueue(job);
-                    }
+            // Nur einreihen, wenn überhaupt Material gefunden wurde. Vorher stand hier eine kaputte
+            // Schleife (foreach ... if Count == 0), die den Auftrag nie einreihte — es wurde nie Erz erzeugt.
+            if (job.MaterialContent.Count > 0)
+                _jobQueue.Enqueue(job);
+        }
 
         public void Register(MiningChargeController c)
         {
@@ -333,11 +391,17 @@ namespace PhantombiteMining.Modules
                 System.Text.Encoding.UTF8.GetBytes(msg));
         }
 
-        private void ProcessDetonateNow(long entityId)
+        // requester = SteamId des anfragenden Spielers bei Netzwerk-Befehlen (0 = lokaler Aufruf auf dem Server)
+        private void ProcessDetonateNow(long entityId, ulong requester = 0)
         {
             foreach (var c in _active)
             {
                 if (c.EntityId != entityId) continue;
+                if (requester != 0 && !c.CanBeUsedBy(requester))
+                {
+                    MyLog.Default.WriteLineAndConsole("[PhantombiteMining] DETONATE abgelehnt — kein Zugriff: " + requester);
+                    return;
+                }
                 var data = ChargeDefinitions.Get(c.SubtypeId);
                 if (!data.Equals(default(ChargeDefinitions.ChargeData)) && data.Type != ChargeType.Terrain)
                     PhantombiteMiningSession.Instance?.EnqueueSpawnOre(c);
@@ -359,12 +423,17 @@ namespace PhantombiteMining.Modules
                 System.Text.Encoding.UTF8.GetBytes(msg));
         }
 
-        private void ProcessSoloFire(long entityId, float timer)
+        private void ProcessSoloFire(long entityId, float timer, ulong requester = 0)
         {
             foreach (var c in _active)
             {
                 if (c.EntityId == entityId)
                 {
+                    if (requester != 0 && !c.CanBeUsedBy(requester))
+                    {
+                        MyLog.Default.WriteLineAndConsole("[PhantombiteMining] SOLOFIRE abgelehnt — kein Zugriff: " + requester);
+                        return;
+                    }
                     c.FireWithTimer(timer, c.MiningRadius);
                     MyLog.Default.WriteLineAndConsole($"[PhantombiteMining] SoloFire EntityId={entityId} Timer={timer}s");
                     return;
@@ -384,7 +453,7 @@ namespace PhantombiteMining.Modules
                 {
                     long eid;
                     if (long.TryParse(parts[1], out eid))
-                        ProcessDetonateNow(eid);
+                        ProcessDetonateNow(eid, sender);
                     return;
                 }
 
@@ -394,7 +463,7 @@ namespace PhantombiteMining.Modules
                     if (long.TryParse(parts[1], out eid) &&
                         float.TryParse(parts[2], System.Globalization.NumberStyles.Float,
                             System.Globalization.CultureInfo.InvariantCulture, out t))
-                        ProcessSoloFire(eid, t);
+                        ProcessSoloFire(eid, t, sender);
                     return;
                 }
 
@@ -408,6 +477,15 @@ namespace PhantombiteMining.Modules
                     System.Globalization.CultureInfo.InvariantCulture, out timer))  return;
                 if (!float.TryParse(parts[4], System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture, out radius)) return;
+
+                MiningChargeController mainCharge = null;
+                foreach (var c in _active)
+                    if (c.EntityId == mainId) { mainCharge = c; break; }
+                if (mainCharge == null || !mainCharge.CanBeUsedBy(sender))
+                {
+                    MyLog.Default.WriteLineAndConsole("[PhantombiteMining] FIRE abgelehnt — Main-Ladung unbekannt oder kein Zugriff: " + sender);
+                    return;
+                }
 
                 ProcessGroupFire(freq, mainId, timer, radius);
             }

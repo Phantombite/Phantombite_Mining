@@ -114,13 +114,15 @@ namespace PhantombiteMining.Modules
 
             PhantombiteMiningSession.Instance?.RegisterCharge(this);
 
+            // Controls und der Handler zum Verstecken der Vanilla-Controls gelten für alle Ladungen:
+            // nur EINMAL anlegen (früher hängte jede Ladung einen eigenen Handler an).
             if (!_controlsCreated)
             {
                 CreateTerminalControls();
+                MyAPIGateway.TerminalControls.CustomControlGetter += HideVanillaControls;
                 _controlsCreated = true;
             }
 
-            MyAPIGateway.TerminalControls.CustomControlGetter += HideVanillaControls;
             _warhead.AppendingCustomInfo += OnAppendCustomInfo;
 
             NeedsUpdate = MyEntityUpdateEnum.EACH_FRAME;
@@ -155,8 +157,9 @@ namespace PhantombiteMining.Modules
                 {
                     _refreshTick = 0;
                     _warhead.RefreshCustomInfo();
-                    MyLog.Default.WriteLineAndConsole(
-                        $"[PBMining] COUNTDOWN LAEUFT: DetonationTime={_warhead.DetonationTime:F2}s _oreSpawned={_oreSpawned}");
+                    if (PhantombiteMiningSession.DebugEnabled)
+                        MyLog.Default.WriteLineAndConsole(
+                            $"[PBMining] COUNTDOWN LAEUFT: DetonationTime={_warhead.DetonationTime:F2}s _oreSpawned={_oreSpawned}");
                 }
             }
 
@@ -175,30 +178,22 @@ namespace PhantombiteMining.Modules
                 if (data.Type == ChargeType.Terrain)
                 {
                     if (PhantombiteMiningSession.DebugEnabled)
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> Type ist Terrain, kein Erz-Spawn.");
+                        MyLog.Default.WriteLineAndConsole("[PBMining] -> Type ist Terrain, kein Erz-Spawn.");
                 }
                 else if (!MyAPIGateway.Multiplayer.IsServer)
                 {
                     if (PhantombiteMiningSession.DebugEnabled)
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> Kein Server, kein Spawn.");
+                        MyLog.Default.WriteLineAndConsole("[PBMining] -> Kein Server, kein Spawn.");
                 }
                 else if (PhantombiteMiningSession.Instance == null)
                 {
-                    if (PhantombiteMiningSession.DebugEnabled)
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> Session Instance ist NULL!");
+                    MyLog.Default.WriteLineAndConsole("[PBMining] -> Session Instance ist NULL!");
                 }
                 else
                 {
-                    if (PhantombiteMiningSession.DebugEnabled)
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> EnqueueSpawnOre wird aufgerufen...");
                     PhantombiteMiningSession.Instance.EnqueueSpawnOre(this);
                     if (PhantombiteMiningSession.DebugEnabled)
-                        if (PhantombiteMiningSession.DebugEnabled)
-                            MyLog.Default.WriteLineAndConsole("[PBMining] -> EnqueueSpawnOre fertig.");
+                        MyLog.Default.WriteLineAndConsole("[PBMining] -> EnqueueSpawnOre aufgerufen.");
                 }
             }
         }
@@ -206,7 +201,6 @@ namespace PhantombiteMining.Modules
         public override void Close()
         {
             PhantombiteMiningSession.Instance?.UnregisterCharge(this);
-            MyAPIGateway.TerminalControls.CustomControlGetter -= HideVanillaControls;
             if (_warhead != null)
                 _warhead.AppendingCustomInfo -= OnAppendCustomInfo;
             base.Close();
@@ -271,7 +265,7 @@ namespace PhantombiteMining.Modules
             "DetonationTime", "StartCountdown", "StopCountdown", "Safety", "Detonate",
         };
 
-        private void HideVanillaControls(IMyTerminalBlock block, List<IMyTerminalControl> controls)
+        private static void HideVanillaControls(IMyTerminalBlock block, List<IMyTerminalControl> controls)
         {
             if (!ChargeDefinitions.IsCharge(block.BlockDefinition.SubtypeName)) return;
 
@@ -284,6 +278,15 @@ namespace PhantombiteMining.Modules
                 else
                     c.Enabled = b => !ChargeDefinitions.IsCharge(b.BlockDefinition.SubtypeName);
             }
+        }
+
+        // ── Zugriff ───────────────────────────────────────────
+        /// <summary>Darf dieser Spieler (SteamId) die Ladung bedienen? Der Server prüft das bei Netzwerk-Befehlen.</summary>
+        public bool CanBeUsedBy(ulong steamId)
+        {
+            if (_warhead == null) return false;
+            long identityId = MyAPIGateway.Players.TryGetIdentityId(steamId);
+            return identityId != 0 && _warhead.HasPlayerAccess(identityId);
         }
 
         // ── Zündung ───────────────────────────────────────────

@@ -32,6 +32,9 @@ namespace PhantombiteMining
         /// <summary>Performance-Level — steuert Chunk-Anzahl und Yield.</summary>
         public static int PerfLevel { get; private set; } = 0;
 
+        /// <summary>Debug-Ausgaben aktiv (Core-Log-Level >= 1). Wird vom Controller abgefragt.</summary>
+        public static bool DebugEnabled { get; private set; } = false;
+
         public override void LoadData()
         {
             try
@@ -86,7 +89,9 @@ namespace PhantombiteMining
                     MyAPIGateway.Utilities.UnregisterMessageHandler(MY_CHANNEL, OnCoreMessage);
                 _moduleManager?.CloseAll();
                 _isInitialized = false;
-                Instance = null;
+                Instance     = null;
+                PerfLevel    = 0;
+                DebugEnabled = false;
                 MyLog.Default.WriteLineAndConsole("[" + MOD_NAME + "] Session UnloadData abgeschlossen.");
             }
             catch (Exception ex)
@@ -147,7 +152,10 @@ namespace PhantombiteMining
                 {
                     int lvl;
                     if (int.TryParse(msg.Substring(9), out lvl))
-                        _logLevel = Math.Max(0, Math.Min(3, lvl));
+                    {
+                        _logLevel    = Math.Max(0, Math.Min(3, lvl));
+                        DebugEnabled = _logLevel >= 1;
+                    }
                     Log("LOGLEVEL gesetzt: " + _logLevel, 1);
                     return;
                 }
@@ -178,6 +186,19 @@ namespace PhantombiteMining
             MyAPIGateway.Utilities.SendModMessage(CORE_CHANNEL, "PERFACK|mining|0");
         }
 
+        // ── HEAVY-Signale an den Core (Performance-System) ─────────────────
+        public void HeavyStart(string op)
+        {
+            try { MyAPIGateway.Utilities.SendModMessage(CORE_CHANNEL, "HEAVY_START|mining|" + op); }
+            catch { }
+        }
+
+        public void HeavyEnd(string op)
+        {
+            try { MyAPIGateway.Utilities.SendModMessage(CORE_CHANNEL, "HEAVY_END|mining|" + op); }
+            catch { }
+        }
+
         private void Log(string msg, int level = 0)
         {
             if (level > _logLevel) return;
@@ -195,6 +216,7 @@ namespace PhantombiteMining
         public void UnregisterCharge(MiningChargeController c)                            => _queueModule?.Unregister(c);
         public void RequestGroupFire(int freq, long mainEntityId, float timer, float rad) => _queueModule?.RequestGroupFire(freq, mainEntityId, timer, rad);
         public void RequestSoloFire(long entityId, float timer)                           => _queueModule?.RequestSoloFire(entityId, timer);
+        public void RequestDetonateNow(long entityId)                                     => _queueModule?.RequestDetonateNow(entityId);
         public void EnqueueSpawnOre(MiningChargeController c)                             => _queueModule?.Enqueue(c);
         public int  CountSyncedCharges(int freq)                                          => _queueModule?.CountSynced(freq) ?? 0;
         public bool OtherMainExists(int freq, long excludeId)                             => _queueModule?.OtherMainExists(freq, excludeId) ?? false;
